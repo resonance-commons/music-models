@@ -1,6 +1,14 @@
 # Model and descriptor contracts
 
-## DSP input and output
+## Rich descriptors, package 0.2.0
+
+`extract_features(analysis)` consumes plain audio-analysis schema 1.1.0 and returns extracted-feature schema 1.0.0 with an exact `specification_sha256`, all nullable scalar `values`, and `specials` for chroma/key/mode. Unknown measurements are explicit nulls; no provider/neural block is consumed.
+
+`DescriptorModel.fit(analyses, family_weights=None)` or `.fit_features(documents, ...)` fits training-only median/IQR scalers with physical floors. `.to_dict()` returns a finite JSON model artifact containing versioned specification/geometry, calibration provenance and a geometry-bound `space_id`. `DescriptorModel(artifact)` validates and restores it; `.embed()` / `.embed_features()` never fit during inference. `.with_weights()` creates a different namespace. The [full representation contract](rich-descriptors.md) defines all 220 scalar features, 458-coordinate layout, hierarchical weighting, circular/categorical encodings and masked missing-data kernels.
+
+Rich embeddings retain the existing required `space_id`, `dimensions`, `values` and L2-normalization shape. Additive metadata includes `model_id`, `model_version`, `preprocessing_version`, `neural: false`, `scaling_fitted: true`, weighted coverage, group layout/weights/coverage and missing fields. A weighted coverage below 0.5 raises `EmbeddingUnavailable`. All old embeddings/profiles/indexes must be rebuilt together before rich use; raw audio analysis can be reused. No comparison across different fitted namespaces is valid merely because dimensions match.
+
+## Legacy DSP input and output
 
 `dsp_embedding(analysis)` consumes the plain `audio-analysis` JSON **1.1.0** result. It does not consume provider metadata, a wrapper containing `result`, raw audio, or neural weights. The input requires finite measured tempo and RMS plus the twelve paths returned by `music-models describe`. The spectral frequency descriptors use their `mean` fields. Silence and unavailable statistics raise `EmbeddingUnavailable`; `.fields` lists the missing/invalid descriptors.
 
